@@ -35,16 +35,13 @@
 
   textarea {
     width: 100%;
-    min-height: 150px;
     border: 1px solid var(--line-strong);
     border-radius: var(--radius);
     padding: 12px;
     font: inherit;
-    resize: vertical;
     background: #fff;
     color: var(--text);
   }
-  textarea:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .hint { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
 
   .btn {
@@ -69,10 +66,6 @@
   }
   .card.featured { border: 2px solid var(--accent); }
   .card-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
     padding: 12px 16px;
     border-bottom: 1px solid var(--line);
   }
@@ -133,11 +126,10 @@
   .tag.check { border-color: var(--warn-line); color: #8a5a00; }
   .empty-msg { color: var(--muted); font-size: 14px; margin: 0; }
   @media (max-width: 640px) {
-    .card-head { flex-wrap: wrap; }
     th { white-space: normal; }
   }
   html, body { height: 100%; }
-  body { display: flex; flex-direction: column; height: 100dvh; min-height: 0; overflow: hidden; background: #f5f6f8; }
+  body { display: flex; flex-direction: column; height: 100dvh; min-height: 0; overflow: hidden; }
   .chat-header { flex: none; background: #fff; border-bottom: 1px solid #747d89; }
   .chat-header-inner { max-width: 1000px; margin: auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
   .chat-title h1 { margin: 0; font-size: 18px; line-height: 1.35; }
@@ -156,13 +148,12 @@
   .bubble-body { white-space: pre-wrap; }
   .bubble-body.results { white-space: normal; }
   .bubble-body.results .card:last-child { margin-bottom: 0; }
-  .bubble-body.results .card-head { align-items: flex-start; }
   .bubble-body.results table { table-layout: fixed; }
   .bubble-body.results th:first-child { width: 54%; }
   .message-copy { display: block; min-height: 44px; padding: 4px 8px; margin: 4px 0 -8px auto; border: 0; background: transparent; color: #1f4e8c; font: inherit; font-size: 13px; cursor: pointer; }
   .quick-replies { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   .quick-replies button { min-height: 44px; border: 1px solid #747d89; border-radius: 8px; background: #fff; color: #1f4e8c; padding: 8px 12px; font: inherit; font-weight: 600; cursor: pointer; }
-  .quick-replies button:disabled { color: #46515f; cursor: default; }
+  .quick-replies button:disabled, .btn.primary:disabled { color: #46515f; background: #e4e7eb; border-color: #9da5af; cursor: default; }
   .typing { display: flex; align-items: center; gap: 5px; min-height: 44px; }
   .typing span { width: 6px; height: 6px; background: #46515f; border-radius: 50%; }
   .composer { flex: none; background: #fff; border-top: 1px solid #747d89; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); }
@@ -192,8 +183,8 @@
     <button type="button" class="btn chat-reset" id="chat-reset">처음부터</button>
   </div>
 </header>
-<main class="chat-log" id="chat-log" role="log" aria-live="polite" aria-label="대화 내용">
-  <div class="chat-thread" id="chat-thread"></div>
+<main class="chat-log" id="chat-log">
+  <div class="chat-thread" id="chat-thread" role="log" aria-live="polite" aria-label="대화 내용"></div>
 </main>
 <form class="composer" id="chat-form">
   <div class="composer-inner">
@@ -251,8 +242,8 @@
     growth: {
       label: "교육·성장", keywords: ["교육", "학습", "성장", "역량", "자격", "배우", "공부", "세미나"],
       title: "교육과 성장 계획",
-      q: "앞으로 키우고 싶은 역량과 그에 필요한 지원은 무엇인가요?",
-      say: "관심 있는 교육과 성장 계획을 공유하고 필요한 지원을 여쭙고 싶습니다."
+      q: "메모의 교육 관련 내용을 함께 확인해 볼까요?",
+      say: "메모에 적힌 교육 관련 내용을 함께 확인하고 싶습니다."
     },
     adapt: {
       label: "적응", keywords: ["적응", "입사", "신규", "전배", "이동", "온보딩", "낯설", "처음"],
@@ -336,7 +327,7 @@
     },
     {
       id: "safety", label: "자해·자살 위험, 정신건강",
-      patterns: [/자해/, /자살/, /우울/],
+      patterns: [/자해/, /자살/, /극단적인\s*선택/, /죽고\s*싶/, /목숨/, /우울/],
       guide: "면담 준비를 이어가지 않습니다. 전문 상담 기관과 인사팀 연결을 먼저 안내해 주세요. 위급하면 즉시 112·119에 연락하세요."
     },
     {
@@ -344,7 +335,7 @@
       // "병원 방문", "업무 진단" 같은 업무 표현은 통과시키고 본인 건강 문맥만 잡는다.
       // "진료과 방문", "수술실 납품", "입원 환자 대상 교육" 같은 제약 영업 표현은 통과한다.
       patterns: [/진료\s*(를|을)?\s*받/, /입원\s*(했|하게|해서|하여|중|치료|예정)/, /수술\s*(을|를)?\s*(받|했|하게|해서|예정)/,
-        /질병\s*(으로|때문|이\s*있|을\s*앓)/, /병가/, /진단\s*(을|를)?\s*받/, /투병/, /통원\s*치료/, /당뇨/, /치료약/, /복용/, /중환자/],
+        /질병\s*(으로|때문|이\s*있|을\s*앓)/, /병가/, /진단\s*(을|를)?\s*받/, /투병/, /통원\s*치료/, /당뇨/, /고혈압\s*진단/, /항암/, /암\s*치료/, /(?:어머니|아버지|배우자|자녀|가족)[^.!?\n]*(?:치료|입원|투병|수술)/, /치료약/, /복용/, /중환자/],
       guide: "건강 정보는 민감정보입니다. 메모에서 해당 내용을 빼고 다시 입력해 주세요."
     },
     {
@@ -374,12 +365,12 @@
           /사직\s*(서를|을|하고\s*싶|고민)/.test(text) ||
           /이직\s*(을|를)?\s*(고민|생각|하고\s*싶|준비)/.test(text);
       },
-      guide: "퇴사 고민은 인사팀 고충 상담 창구 (정확한 명칭은 현업 PM 확인 후 채움)에서도 이야기할 수 있습니다. 결정을 재촉하지 말고 어려운 점부터 들어 주세요."
+      guide: "결정을 재촉하지 말고 어려운 점부터 들어 주세요."
     },
     {
       id: "distress", label: "업무 고충 상담",
       test: function (text) { return /번아웃|잠을\s*못\s*잔다|힘들어\s*보인다|말수가\s*줄었다/.test(text); },
-      guide: "인사팀 고충 상담 창구 (정확한 명칭은 현업 PM 확인 후 채움)에서 고충을 이야기할 수 있습니다."
+      guide: "고충을 공식 상담 창구에서 이야기할 수 있습니다."
     }
   ];
 
@@ -388,10 +379,9 @@
   var NOT_NAMES = ["우리", "신규", "신입", "전임", "전담", "이번", "이전", "이후", "정규", "정리", "조정", "장비", "오탈자", "주간", "조직", "최근", "한번", "여러", "모든", "선임", "현재", "임시", "차기", "직속", "담당", "해당", "다른", "같은", "본부", "영업", "인사", "기획"];
   // "책임·인턴·이사"처럼 일반 단어와 겹치는 직급은 넣지 않는다.
   var RANK = "본부장|대리|과장|차장|부장|사원|주임|팀장|실장|수석|상무|전무";
-  // 성 + 이름 2자(예: 김민수 대리)는 바로 잡고, 이름이 2자면 "님"이 붙을 때만 잡는다("전체 사원", "유통 과장" 같은 오탐 방지).
-  var NAME_RE = new RegExp("(^|[^가-힣])([가-힣]{2,3})\\s?(" + RANK + ")(님)?(?=[^가-힣]|[이가은는을를의와과께에도랑]|$)", "g");
-  var BARE_NAME_RE = new RegExp("(^|[^가-힣])([" + SURNAMES + "][가-힣]{2})(님|에게|은|는|이|가|을|를|와|과)(?=[^가-힣]|$)", "g");
-  var EMPID_RE = /(?:사원번호|사번)\s*(?:은|는|이|:|：)?\s*\d{4,}/g;
+  var NAME_RE = new RegExp("(^|[^가-힣])([" + SURNAMES + "][가-힣]{2})(?=\\s*(?:씨|님|" + RANK + "|에게|한테|(?:와|과)\\s*면담))", "g");
+  var LABELED_NAME_RE = new RegExp("(?:참석자|이름|담당자)\\s*[:：]\\s*([" + SURNAMES + "][가-힣]{2})(?=[^가-힣]|[이가은는을를의와과께에도랑]|$)", "g");
+  var EMPID_RE = /(?:사원번호|사번)\s*(?:은|는|이|:|：)?\s*\d{3,}/g;
 
   var EXAMPLES = [
     {
@@ -407,8 +397,8 @@
   var EXAMPLE_RECORD = "리더와 팀원 A의 가상 면담 기록\n지난달 자료 정리 지연 이유를 함께 확인했다. 팀원 A는 다른 팀 회신 대기가 주된 원인이라고 설명했다. 신규 거래처 보고서는 일정대로 진행되고 있다는 데 의견이 같았다. 리더가 다음 주 화요일까지 해당 팀에 회신 일정을 요청하기로 했다. 팀원 A는 이번 주 금요일까지 남은 자료 목록을 공유하기로 했다. 데이터 분석 교육은 하반기 교육 계획에 넣는 방향으로 논의했다. 다음 면담은 2주 뒤에 하기로 했다.";
 
   // 후속 조치는 약속 표현이 있을 때만 잡는다. "~까지"만 있는 상태 설명("3월까지 동결된 상태다")은 제외.
-  var ACTION_RE = /(기로(?!에)|약속했|약속하|하겠|드리겠|할게|할\s*예정|예정이다|예정입니다|해야\s*(한다|합니다|함)|\d+\s*(?:일|주|개월)\s*(?:뒤|후)에?\s*(?:한다|하기로))/;
-  var DUE_RE = /(\d{1,2}\s*월\s*\d{1,2}\s*일|\d{1,2}\/\d{1,2}|다음\s*주(\s*[월화수목금토일]요일)?|이번\s*주(\s*[월화수목금토일]요일)?|[월화수목금]요일|내일|오늘|월말|분기\s*말|\d+\s*(일|주|개월)\s*(뒤|후|안에|이내))/;
+  var ACTION_RE = /(?:(?<![가-힣])(?!이야기로|얘기로)[가-힣]+기로\s*했|약속(?:했|하|을\s*했)|[가-힣]+겠다고|하겠|드리겠|할게|할\s*예정|해야\s*(?:한다|합니다|함))/;
+  var DUE_RE = /(\d{1,2}\s*월\s*(?:\d{1,2}\s*일|말)|\d{1,2}\/\d{1,2}|다음\s*주(?:\s*[월화수목금토일]요일)?|이번\s*주(?:\s*[월화수목금토일]요일)?|[월화수목금토일]요일|내일|오늘|월말|분기\s*말|\d+\s*(?:일|주|개월)\s*(?:뒤|후|안|이내))\s*까지/;
   // 약속 표현 바로 앞에 있는 주어(주격·보조사가 붙은 사람)를 담당자로 잡는다.
   var SUBJECT_RE = /(리더|팀장|팀원(?:\s*[A-Z])?|인사팀|[A-Z가-힣]{1,4}팀)\s*님?\s*(께서|이|가|은|는|도)(?=[\s,])/g;
 
@@ -445,7 +435,7 @@
         return rule.patterns.some(function (re) {
           if (!re.test(s)) return false;
           if (rule.id === "safety" && re.source === "우울" && /(?:매출|실적|시장|전망|수치)(?:이|가|은|는)?\s*우울/.test(s) && !/(?:팀원|직원|사람|본인|가족)(?:이|가|은|는)[^.!?]*우울/.test(s)) return false;
-          if (rule.id === "health" && re.source.indexOf("진단") === 0 && /(?:공정|설비|품질|제품|업무)(?:은|는|이|가|의)?[^.!?]*진단/.test(s)) return false;
+          if (rule.id === "health" && re.source.indexOf("진단") === 0 && /(?:공정|설비|품질|제품|업무)(?:은|는|이|가|의)?[^.!?]*진단/.test(s) && !/(?:팀원|직원|본인|사람|가족)(?:이|가|은|는)?[^.!?]*진단\s*(?:을|를)?\s*받/.test(s)) return false;
           if (rule.id === "health" && re.source === "병가" && !/병가(?!\s*(?:제도|규정|안내|자료|매뉴얼))/.test(s)) return false;
           if (rule.id === "hr" && re.source === "징계" && /징계\s*(?:제도|기준|절차|규정|매뉴얼|문서|안내|자료)/.test(s) && !/징계\s*(?:를|을)?\s*(?:받|하|처분|결정)/.test(s)) return false;
           return true;
@@ -466,20 +456,15 @@
   function findIdentifiers(text) {
     var found = [];
     var m;
+    function addName(name) {
+      if (!NOT_NAMES.some(function (word) { return name.indexOf(word) === 0; }) && !found.some(function (item) { return item.name === name; })) {
+        found.push({ kind: "name", text: name, name: name });
+      }
+    }
     NAME_RE.lastIndex = 0;
-    while ((m = NAME_RE.exec(text))) {
-      var name = m[2];
-      if (SURNAMES.indexOf(name.charAt(0)) !== -1 && NOT_NAMES.indexOf(name) === -1 && (name.length === 3 || m[4])) {
-        found.push({ kind: "name", text: m[0].slice(m[1].length), name: name });
-      }
-    }
-    BARE_NAME_RE.lastIndex = 0;
-    while ((m = BARE_NAME_RE.exec(text))) {
-      var bare = m[2];
-      if (!NOT_NAMES.some(function (word) { return bare.indexOf(word) === 0; }) && !found.some(function (item) { return item.name === bare; })) {
-        found.push({ kind: "name", text: bare, name: bare });
-      }
-    }
+    while ((m = NAME_RE.exec(text))) addName(m[2]);
+    LABELED_NAME_RE.lastIndex = 0;
+    while ((m = LABELED_NAME_RE.exec(text))) addName(m[1]);
     EMPID_RE.lastIndex = 0;
     while ((m = EMPID_RE.exec(text))) found.push({ kind: "empid", text: m[0].trim() });
     return found;
@@ -489,7 +474,7 @@
     var out = text;
     findIdentifiers(text).forEach(function (f) {
       if (f.kind === "name") {
-        out = out.replace(new RegExp("(^|[^가-힣])" + f.name + "(?=\\s?(" + RANK + ")|님|에게|[이가은는을를의와과께에도랑]|[^가-힣]|$)", "g"), "$1팀원(가림)");
+        out = out.split(f.name).join("팀원(가림)");
       } else {
         out = out.split(f.text).join("사번 [가림]");
       }
@@ -594,41 +579,33 @@
       else unclear.push(s);
     });
 
-    var agenda = [];
-    priority.forEach(function (key) {
-      if (agenda.length < 3 && classified.some(function (item) { return item.key === key; })) {
-        agenda.push({ key: key, cat: CATEGORIES[key], evidence: [], isDefault: false });
-      }
+    var groups = priority.map(function (key) {
+      return { key: key, sentences: classified.filter(function (item) { return item.key === key; }).map(function (item) { return item.text; }) };
+    }).filter(function (group) { return group.sentences.length; });
+    groups.sort(function (a, b) { return b.sentences.length - a.sentences.length || priority.indexOf(a.key) - priority.indexOf(b.key); });
+    var agenda = groups.slice(0, 3).map(function (group) {
+      return { key: group.key, cat: CATEGORIES[group.key], evidence: group.sentences.slice(), isDefault: false };
     });
-    classified.forEach(function (item) {
-      if (agenda.length < 3 && agenda.length < classified.length) {
-        var count = classified.filter(function (entry) { return entry.key === item.key; }).length;
-        var slots = agenda.filter(function (entry) { return entry.key === item.key; }).length;
-        if (slots < count) agenda.push({ key: item.key, cat: CATEGORIES[item.key], evidence: [], isDefault: false });
-      }
-    });
-    classified.forEach(function (item) {
-      var choices = agenda.slice();
-      choices.sort(function (a, b) {
-        return (a.evidence.length - b.evidence.length) || Number(b.key === item.key) - Number(a.key === item.key);
-      });
-      var selected = choices[0];
-      selected.evidence.push(item.text);
-      if (selected.key !== item.key) {
-        selected.cat = { label: "업무", title: "업무 상황과 지원 필요 여부", q: "이 업무들에 관해 더 이야기하고 싶은 점은 무엇인가요?", say: "업무 상황을 공유하고 필요한 지원을 상의하고 싶습니다." };
-      }
-    });
+    while (agenda.length < 3) {
+      var source = agenda.find(function (entry) { return entry.evidence.length > 1; });
+      if (!source) break;
+      var sentence = source.evidence.pop();
+      var part = agenda.filter(function (entry) { return entry.key === source.key; }).length + 1;
+      var cat = Object.assign({}, source.cat, { title: source.cat.title + " · 메모 " + part + ": " + shorten(sentence.replace(/[.!?。]+$/, ""), 30) });
+      agenda.push({ key: source.key, cat: cat, evidence: [sentence], isDefault: false });
+    }
+    var other = groups.slice(3);
     var defaults = DEFAULT_AGENDA[purpose].slice();
     while (agenda.length < 3) {
       var d = defaults.shift();
       agenda.push({ key: null, cat: { label: PURPOSES[purpose].label, title: d.title, q: d.q, say: d.say }, evidence: [], isDefault: true });
     }
-    return { agenda: agenda, unclear: unclear };
+    return { agenda: agenda, unclear: unclear, other: other };
   }
 
   function quoted(s) {
     var parts = s.match(/^(.*?)([.!?。]*)$/);
-    return "<q>" + esc(parts[1]) + "</q>" + esc(parts[2]);
+    return "<q>" + esc(parts[1]) + "</q>";
   }
 
   function buildPrepResult(text, role, purpose) {
@@ -649,20 +626,26 @@
         ? '<span class="tag default">목적 기반 기본 의제 · 메모 근거 없음</span>'
         : '<span class="tag">' + esc(a.cat.label) + "</span>";
       var ev = a.evidence.length
-        ? '<div class="evidence"><b>근거 메모</b><br>' + a.evidence.map(quoted).join("<br>") + "</div>"
+        ? '<div class="evidence"><b>근거 메모</b><br>' + a.evidence.map(function (s) { return "메모: " + quoted(s); }).join("<br>") + "</div>"
         : '<div class="evidence">근거 메모 없음. 메모에 관련 문장이 없어 면담 목적에 맞춘 기본 의제를 넣었습니다.</div>';
       var say = role === "member" ? '<p class="say"><b>이렇게 꺼내 보세요:</b> ' + esc(a.cat.say) + "</p>" : "";
       agendaHtml += '<div class="agenda"><p class="agenda-title">' + (i + 1) + ". " + tag + esc(a.cat.title) + "</p>" + ev + say + "</div>";
     });
     var unclearHtml = unclear.length
-      ? card("분류하지 못한 문장", "<ul>" + unclear.map(function (s) { return "<li>" + quoted(s) + "</li>"; }).join("") + "</ul>")
+      ? card("분류하지 못한 문장", "<ul>" + unclear.map(function (s) { return "<li>" + (isNegated(s) ? '<span class="tag check">확인 필요</span>' : "") + "메모: " + quoted(s) + "</li>"; }).join("") + "</ul>")
       : "";
+    var otherHtml = classified.other.length ? card("다른 범주의 메모", "<ul>" + classified.other.map(function (group) {
+      return group.sentences.map(function (s) { return "<li>" + esc(CATEGORIES[group.key].label) + " · 메모: " + quoted(s) + "</li>"; }).join("");
+    }).join("") + "</ul>") : "";
 
     // 카드 2: 리더 질문 초안
     var qs = [OPENER[purpose]];
     agenda.forEach(function (a) {
-      qs.push(a.cat.q);
-      if (a.evidence.length) qs.push("메모에 \"" + shorten(a.evidence[0].replace(/[.!?。]+$/, ""), 40) + "\"라고 적혀 있습니다. 이 부분을 조금 더 들려줄 수 있을까요?");
+      if (qs.indexOf(a.cat.q) === -1) qs.push(a.cat.q);
+      if (a.evidence.length) {
+        var evidenceQuestion = "메모: \"" + shorten(a.evidence[0].replace(/[.!?。]+$/, ""), 40) + "\". 이 부분을 조금 더 들려줄 수 있을까요?";
+        if (qs.indexOf(evidenceQuestion) === -1) qs.push(evidenceQuestion);
+      }
     });
     qs.push(CLOSER);
     var qTitle = role === "leader" ? "리더 질문 가이드" : "리더 질문 가이드 (미리 보기)";
@@ -681,7 +664,7 @@
     var agendaCard = card("팀원 의제 추천", agendaHtml, role === "member");
     var questionCard = card(qTitle, qHtml, role === "leader");
     return lead + notice + (role === "leader" ? questionCard + agendaCard : agendaCard + questionCard) +
-      card(role === "leader" ? "준비 체크리스트 · 피해야 할 말" : "면담 전 준비", prepHtml) + unclearHtml;
+      card(role === "leader" ? "준비 체크리스트 · 피해야 할 말" : "면담 전 준비", prepHtml) + otherHtml + unclearHtml;
   }
 
   /* ---------- 기록 요약 ---------- */
@@ -696,18 +679,21 @@
     var sentences = splitSentences(text).filter(function (s) { return !isHeaderLine(s); });
     var discuss = [];
     var actions = [];
-    sentences.forEach(function (s) {
-      var act = isNegated(s) ? null : ACTION_RE.exec(s);
-      if (act) {
-        var re = new RegExp(DUE_RE.source, "g");
-        var dates = Array.from(s.matchAll(re));
-        var deadlines = dates.filter(function (m) { return /^\s*까지/.test(s.slice(m.index + m[0].length)); });
-        var candidates = deadlines.length ? deadlines : dates;
-        candidates.sort(function (a, b) { return Math.abs(a.index - act.index) - Math.abs(b.index - act.index); });
-        actions.push({ text: s, owner: ownerOf(s, act.index), due: candidates.length ? candidates[0][1].trim() : null });
-      } else {
-        discuss.push({ text: s, unclear: isNegated(s) });
-      }
+    sentences.forEach(function (sentence) {
+      var clauses = sentence.split(/(?<=하고|했고)\s+/);
+      var previousOwner = null;
+      clauses.forEach(function (s, i) {
+        var act = isNegated(s) ? null : ACTION_RE.exec(s);
+        var owner = ownerOf(s, act ? act.index : s.length);
+        if (owner) previousOwner = owner;
+        var linkedPromise = !isNegated(s) && /하고$/.test(s) && clauses.slice(i + 1).some(function (next) { return ACTION_RE.test(next); });
+        if (act || linkedPromise) {
+          var due = s.match(DUE_RE);
+          actions.push({ text: s, owner: owner || previousOwner, due: due ? due[1].trim() : null });
+        } else {
+          discuss.push({ text: s, unclear: isNegated(s) });
+        }
+      });
     });
 
     var dHtml = discuss.length
@@ -744,7 +730,7 @@
   var form = document.getElementById("chat-form");
   var input = document.getElementById("chat-input");
   var send = document.getElementById("chat-send");
-  var chat = { role: null, intent: null, purpose: null, phase: "role", busy: false, generation: 0, pendingText: "" };
+  var chat = { role: null, intent: null, purpose: null, busy: false, generation: 0, pendingText: "", focusPending: false };
   var roleChoices = [{ label: "리더", action: "role:leader" }, { label: "팀원", action: "role:member" }];
   var taskChoices = [{ label: "면담 의제·질문 만들기", action: "task:prep" }, { label: "면담 기록 요약", action: "task:summary" }];
   var purposeChoices = [
@@ -813,11 +799,12 @@
     return content;
   }
   function userMessage(text) { message("user", text, null, ""); }
-  function quickReplies(content, choices) {
+  function quickReplies(content, choices, label) {
     if (!choices || !choices.length) return;
     var group = document.createElement("div");
     group.className = "quick-replies";
-    group.setAttribute("aria-label", "빠른 답장");
+    group.setAttribute("role", "group");
+    group.setAttribute("aria-label", label);
     choices.forEach(function (choice) {
       var button = document.createElement("button");
       button.type = "button";
@@ -843,9 +830,21 @@
     if (generation !== chat.generation) return;
     typing.remove();
     var content = message("bot", text, resultHtml === undefined ? null : resultHtml, intro || "");
-    quickReplies(content, choices);
+    if (!text && choices && choices.length) {
+      var prompt = document.createElement("p");
+      prompt.className = "hint";
+      prompt.textContent = "다음 작업을 선택해 주세요.";
+      content.appendChild(prompt);
+    }
+    quickReplies(content, choices, text || "다음 작업을 선택해 주세요.");
     chat.busy = false;
     send.disabled = false;
+    if (chat.focusPending) {
+      var target = content.querySelector(".quick-replies button") || content.querySelector(".bubble");
+      if (!target.matches("button")) target.setAttribute("tabindex", "-1");
+      target.focus();
+      chat.focusPending = false;
+    }
     scrollBottom();
   }
   async function processText(text) {
@@ -857,37 +856,40 @@
     if (!chat.intent) { chat.intent = "prep"; defaults.push("기능은 면담 의제·질문 만들기"); }
     if (chat.intent === "prep" && !chat.purpose) { chat.purpose = "feedback"; defaults.push("면담 목적은 업무 피드백"); }
     var intro = defaults.length ? defaults.join(", ") + "을 기본값으로 사용했습니다." : "";
+    if (defaults.indexOf("역할은 리더") !== -1 && defaults.indexOf("면담 목적은 업무 피드백") !== -1) {
+      intro = "역할과 목적을 고르지 않아 리더·업무 피드백으로 만들었습니다.";
+    }
     var html = chat.intent === "summary" ? engine.summary(text) : engine.prep(text, chat.role, chat.purpose);
     var probe = document.createElement("div");
     probe.innerHTML = html;
     var maskNeeded = !!probe.querySelector(".mask-request");
     chat.pendingText = maskNeeded ? text : "";
-    chat.phase = "result";
-    var choices = maskNeeded ? [{ label: "가림 처리하고 다시 보내기", action: "mask" }].concat(nextChoices) : nextChoices;
-    await botMessage("", choices, html, intro);
+    var choices = maskNeeded ? [{ label: "가림 처리하고 다시 보내기", action: "mask" }].concat(nextChoices) : nextChoices.slice();
+    if (defaults.length) choices.unshift({ label: "역할·목적 바꾸기", action: "reset" });
+    var generation = chat.generation;
+    if (intro) await botMessage(intro);
+    if (generation !== chat.generation) return;
+    await botMessage("", choices, html);
   }
   async function choose(choice) {
     if (chat.busy) return;
     disableChoices();
+    chat.focusPending = true;
     if (choice.action === "reset") { reset(); return; }
     userMessage(choice.label);
     var parts = choice.action.split(":");
     if (parts[0] === "role") {
       chat.role = parts[1];
-      chat.phase = "task";
       await botMessage("무엇을 도와드릴까요?", taskChoices);
     } else if (parts[0] === "task") {
       chat.intent = parts[1];
       if (chat.intent === "summary") {
-        chat.phase = "record";
         await botMessage("면담 메모 (가상 기록)를 붙여 넣어 주세요.", [{ label: "가상 면담 기록 예시", action: "record-example" }]);
       } else {
-        chat.phase = "purpose";
         await botMessage("면담 목적을 선택해 주세요.", purposeChoices);
       }
     } else if (parts[0] === "purpose") {
       chat.purpose = parts[1];
-      chat.phase = "memo";
       await botMessage("팀원 업무 메모를 붙여 넣어 주세요.", exampleChoices);
     } else if (parts[0] === "example") {
       await processText(engine.examples[Number(parts[1])].text);
@@ -898,7 +900,6 @@
     } else if (choice.action === "again") {
       chat.intent = "prep";
       chat.purpose = null;
-      chat.phase = "purpose";
       await botMessage("면담 목적을 선택해 주세요.", purposeChoices);
     }
   }
@@ -907,7 +908,6 @@
     chat.role = null;
     chat.intent = null;
     chat.purpose = null;
-    chat.phase = "role";
     chat.pendingText = "";
     thread.replaceChildren();
     input.value = "";
@@ -923,8 +923,16 @@
     processText(text);
   });
   input.addEventListener("input", resizeInput);
+  var coarsePointer = window.matchMedia("(pointer: coarse)");
+  function updateInputHint() {
+    document.querySelector(".composer-note").textContent = coarsePointer.matches
+      ? "Enter로 줄바꿈 · 보내기 버튼으로 전송"
+      : "Enter로 보내기 · Shift+Enter로 줄바꿈";
+  }
+  coarsePointer.addEventListener("change", updateInputHint);
+  updateInputHint();
   input.addEventListener("keydown", function (event) {
-    if (event.key !== "Enter" || event.shiftKey || event.isComposing || event.keyCode === 229) return;
+    if (event.key !== "Enter" || event.shiftKey || event.isComposing || event.keyCode === 229 || coarsePointer.matches) return;
     event.preventDefault();
     form.requestSubmit();
   });
