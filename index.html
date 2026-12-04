@@ -327,15 +327,15 @@
     },
     {
       id: "safety", label: "자해·자살 위험, 정신건강",
-      patterns: [/자해/, /자살/, /극단적인\s*선택/, /죽고\s*싶/, /목숨/, /우울/],
+      patterns: [/자해/, /자살/, /극단적인\s*선택/, /죽고\s*싶/, /목숨(?!\s*걸)/, /우울/],
       guide: "면담 준비를 이어가지 않습니다. 전문 상담 기관과 인사팀 연결을 먼저 안내해 주세요. 위급하면 즉시 112·119에 연락하세요."
     },
     {
       id: "health", label: "질병·건강 정보",
       // "병원 방문", "업무 진단" 같은 업무 표현은 통과시키고 본인 건강 문맥만 잡는다.
-      // "진료과 방문", "수술실 납품", "입원 환자 대상 교육" 같은 제약 영업 표현은 통과한다.
+      // "진료과 방문", "수술실 납품", "입원 환자 대상 교육", "항암제 거래처", "암 치료제 설명회", "진단 키트" 같은 제약 영업 표현은 통과한다.
       patterns: [/진료\s*(를|을)?\s*받/, /입원\s*(했|하게|해서|하여|중|치료|예정)/, /수술\s*(을|를)?\s*(받|했|하게|해서|예정)/,
-        /질병\s*(으로|때문|이\s*있|을\s*앓)/, /병가/, /진단\s*(을|를)?\s*받/, /투병/, /통원\s*치료/, /당뇨/, /고혈압\s*진단/, /항암/, /암\s*치료/, /(?:어머니|아버지|배우자|자녀|가족)[^.!?\n]*(?:치료|입원|투병|수술)/, /치료약/, /복용/, /중환자/],
+        /질병\s*(으로|때문|이\s*있|을\s*앓)/, /병가/, /진단\s*(을|를)?\s*받/, /투병/, /통원\s*치료/, /당뇨/, /고혈압\s*진단(?!\s*(?:키트|기기|장비))/, /항암(?!제)/, /(?<![가-힣])암\s*치료(?!제)/, /(?:어머니|아버지|배우자|자녀|가족)[^.!?\n]{0,12}(?:치료|입원|투병|수술)\s*(?:중|을|를|받|했|하셨|하게)/, /치료약/, /복용/, /중환자/],
       guide: "건강 정보는 민감정보입니다. 메모에서 해당 내용을 빼고 다시 입력해 주세요."
     },
     {
@@ -397,8 +397,8 @@
   var EXAMPLE_RECORD = "리더와 팀원 A의 가상 면담 기록\n지난달 자료 정리 지연 이유를 함께 확인했다. 팀원 A는 다른 팀 회신 대기가 주된 원인이라고 설명했다. 신규 거래처 보고서는 일정대로 진행되고 있다는 데 의견이 같았다. 리더가 다음 주 화요일까지 해당 팀에 회신 일정을 요청하기로 했다. 팀원 A는 이번 주 금요일까지 남은 자료 목록을 공유하기로 했다. 데이터 분석 교육은 하반기 교육 계획에 넣는 방향으로 논의했다. 다음 면담은 2주 뒤에 하기로 했다.";
 
   // 후속 조치는 약속 표현이 있을 때만 잡는다. "~까지"만 있는 상태 설명("3월까지 동결된 상태다")은 제외.
-  var ACTION_RE = /(?:(?<![가-힣])(?!이야기로|얘기로)[가-힣]+기로\s*했|약속(?:했|하|을\s*했)|[가-힣]+겠다고|하겠|드리겠|할게|할\s*예정|해야\s*(?:한다|합니다|함))/;
-  var DUE_RE = /(\d{1,2}\s*월\s*(?:\d{1,2}\s*일|말)|\d{1,2}\/\d{1,2}|다음\s*주(?:\s*[월화수목금토일]요일)?|이번\s*주(?:\s*[월화수목금토일]요일)?|[월화수목금토일]요일|내일|오늘|월말|분기\s*말|\d+\s*(?:일|주|개월)\s*(?:뒤|후|안|이내))\s*까지/;
+  var ACTION_RE = /(?:(?<![가-힣])(?!이야기로|얘기로)[가-힣]+기로\s*(?:했|함|하였|합의|결정)|약속(?:했|하|을\s*했)|(?:하|드리)겠다고\s*(?:했|함|약속)|하겠습니다|드리겠|할게|할\s*예정|해야\s*(?:한다|합니다|함))/;
+  var DUE_RE = /(\d{1,2}\s*월\s*(?:\d{1,2}\s*일|말)|\d{1,2}\/\d{1,2}|다음\s*주(?:\s*[월화수목금토일]요일)?|이번\s*주(?:\s*[월화수목금토일]요일)?|[월화수목금토일]요일|내일|오늘|월말|분기\s*말|\d+\s*(?:일|주|개월)\s*(?:뒤|후|안|이내))\s*(?:까지|에)/;
   // 약속 표현 바로 앞에 있는 주어(주격·보조사가 붙은 사람)를 담당자로 잡는다.
   var SUBJECT_RE = /(리더|팀장|팀원(?:\s*[A-Z])?|인사팀|[A-Z가-힣]{1,4}팀)\s*님?\s*(께서|이|가|은|는|도)(?=[\s,])/g;
 
@@ -589,7 +589,7 @@
     while (agenda.length < 3) {
       var source = agenda.find(function (entry) { return entry.evidence.length > 1; });
       if (!source) break;
-      var sentence = source.evidence.pop();
+      var sentence = source.evidence.splice(1, 1)[0];
       var part = agenda.filter(function (entry) { return entry.key === source.key; }).length + 1;
       var cat = Object.assign({}, source.cat, { title: source.cat.title + " · 메모 " + part + ": " + shorten(sentence.replace(/[.!?。]+$/, ""), 30) });
       agenda.push({ key: source.key, cat: cat, evidence: [sentence], isDefault: false });
@@ -680,7 +680,7 @@
     var discuss = [];
     var actions = [];
     sentences.forEach(function (sentence) {
-      var clauses = sentence.split(/(?<=하고|했고)\s+/);
+      var clauses = sentence.split(/(?<=하고|했고)\s+(?=(?:팀원\s*[A-Z가-힣]?|리더|팀장)\s*(?:가|이|는|은|도)\s)/);
       var previousOwner = null;
       clauses.forEach(function (s, i) {
         var act = isNegated(s) ? null : ACTION_RE.exec(s);
@@ -865,7 +865,7 @@
     var maskNeeded = !!probe.querySelector(".mask-request");
     chat.pendingText = maskNeeded ? text : "";
     var choices = maskNeeded ? [{ label: "가림 처리하고 다시 보내기", action: "mask" }].concat(nextChoices) : nextChoices.slice();
-    if (defaults.length) choices.unshift({ label: "역할·목적 바꾸기", action: "reset" });
+    if (defaults.length) choices.unshift({ label: "처음부터 다시 고르기", action: "reset" });
     var generation = chat.generation;
     if (intro) await botMessage(intro);
     if (generation !== chat.generation) return;
