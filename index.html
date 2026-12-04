@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>1:1면담 지원 챗봇 목업 · 비씨월드제약 PJ 2</title>
+<title>면담 준비 도우미</title>
 <style>
   :root {
     --bg: #f5f6f8;
@@ -13,7 +13,6 @@
     --text: #1d2229;
     --muted: #5b6573;
     --accent: #1f4e8c;
-    --accent-weak: #e8eef7;
     --warn-bg: #fff6e5;
     --warn-line: #d9a23a;
     --stop-bg: #fdeeee;
@@ -25,90 +24,13 @@
   body {
     background: var(--bg);
     color: var(--text);
-    font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+    font-family: system-ui, sans-serif;
     font-size: 15px;
     line-height: 1.6;
     word-break: keep-all;
     overflow-wrap: anywhere;
   }
-  .notice {
-    background: var(--warn-bg);
-    border-bottom: 1px solid var(--warn-line);
-    padding: 10px 16px;
-    font-size: 14px;
-    text-align: center;
-  }
-  .notice strong { font-weight: 700; }
-  header.top {
-    background: var(--panel);
-    border-bottom: 1px solid var(--line);
-  }
-  .wrap { max-width: 920px; margin: 0 auto; padding: 0 16px; }
-  header.top .wrap { padding-top: 16px; padding-bottom: 16px; }
-  header.top h1 { font-size: 20px; margin: 0; }
-  header.top p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
-  main.wrap { padding-top: 20px; padding-bottom: 48px; }
-
-  .panel {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 16px;
-    margin-bottom: 16px;
-  }
-  .step-label {
-    display: block;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--muted);
-    margin-bottom: 8px;
-  }
-  .row { display: flex; flex-wrap: wrap; gap: 8px; }
-  .settings { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-
-  .seg {
-    display: inline-flex;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius);
-    overflow: hidden;
-  }
-  .seg button {
-    border: 0;
-    border-right: 1px solid var(--line-strong);
-    background: var(--panel);
-    padding: 8px 16px;
-    font: inherit;
-    color: var(--text);
-    cursor: pointer;
-  }
-  .seg button:last-child { border-right: 0; }
-  .seg button[aria-checked="true"] { background: var(--accent); color: #fff; }
-
-  .tabs { display: flex; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
-  .tabs button {
-    flex: 1 1 0;
-    border: 0;
-    border-bottom: 3px solid transparent;
-    background: none;
-    padding: 12px 8px;
-    font: inherit;
-    font-weight: 600;
-    color: var(--muted);
-    cursor: pointer;
-  }
-  .tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
-
-  .chip {
-    border: 1px solid var(--line-strong);
-    background: var(--panel);
-    border-radius: 999px;
-    padding: 6px 14px;
-    font: inherit;
-    font-size: 14px;
-    color: var(--text);
-    cursor: pointer;
-  }
-  .chip[aria-checked="true"] { border-color: var(--accent); background: var(--accent-weak); color: var(--accent); font-weight: 700; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
   button { min-height: 44px; }
 
   textarea {
@@ -125,7 +47,6 @@
   textarea:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .hint { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
 
-  .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-top: 12px; }
   .btn {
     border: 1px solid var(--line-strong);
     background: var(--panel);
@@ -139,7 +60,6 @@
   .btn:hover { background: #f0f2f5; }
   .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; padding: 10px 20px; }
   .btn.primary:hover { background: #193f72; }
-  .btn.small { padding: 4px 10px; font-size: 13px; }
 
   .card {
     background: var(--panel);
@@ -212,100 +132,77 @@
   .caution dd { margin: 2px 0 0; }
   .tag.check { border-color: var(--warn-line); color: #8a5a00; }
   .empty-msg { color: var(--muted); font-size: 14px; margin: 0; }
-  .error { color: var(--stop-line); font-size: 14px; margin: 8px 0 0; }
-
-  footer { color: var(--muted); font-size: 13px; text-align: center; padding: 0 16px 32px; }
-  [hidden] { display: none !important; }
-
   @media (max-width: 640px) {
-    .settings { grid-template-columns: 1fr; }
     .card-head { flex-wrap: wrap; }
-    .actions { flex-direction: column; align-items: stretch; }
-    .actions .btn.primary { width: 100%; }
     th { white-space: normal; }
+  }
+  html, body { height: 100%; }
+  body { display: flex; flex-direction: column; height: 100dvh; min-height: 0; overflow: hidden; background: #f5f6f8; }
+  .chat-header { flex: none; background: #fff; border-bottom: 1px solid #747d89; }
+  .chat-header-inner { max-width: 1000px; margin: auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .chat-title h1 { margin: 0; font-size: 18px; line-height: 1.35; }
+  .chat-title p { margin: 3px 0 0; font-size: 13px; color: #46515f; }
+  .chat-reset { flex: none; }
+  .chat-log { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .chat-thread { width: min(100%, 1000px); margin: 0 auto; padding: 24px 20px 32px; }
+  .message { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 20px; min-width: 0; }
+  .message.user { justify-content: flex-end; }
+  .avatar { flex: 0 0 36px; width: 36px; height: 36px; display: grid; place-items: center; background: #1f4e8c; color: #fff; border-radius: 8px; font-size: 13px; font-weight: 700; }
+  .message-content { min-width: 0; max-width: min(100%, 760px); }
+  .message.user .message-content { max-width: min(85%, 680px); }
+  .sender { margin: 0 0 5px; color: #46515f; font-size: 13px; font-weight: 700; }
+  .bubble { min-width: 0; background: #fff; border: 1px solid #747d89; border-radius: 8px; padding: 14px 16px; overflow-wrap: anywhere; }
+  .user .bubble { background: #1f4e8c; border-color: #1f4e8c; color: #fff; }
+  .bubble-body { white-space: pre-wrap; }
+  .bubble-body.results { white-space: normal; }
+  .bubble-body.results .card:last-child { margin-bottom: 0; }
+  .bubble-body.results .card-head { align-items: flex-start; }
+  .bubble-body.results table { table-layout: fixed; }
+  .bubble-body.results th:first-child { width: 54%; }
+  .message-copy { display: block; min-height: 44px; padding: 4px 8px; margin: 4px 0 -8px auto; border: 0; background: transparent; color: #1f4e8c; font: inherit; font-size: 13px; cursor: pointer; }
+  .quick-replies { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .quick-replies button { min-height: 44px; border: 1px solid #747d89; border-radius: 8px; background: #fff; color: #1f4e8c; padding: 8px 12px; font: inherit; font-weight: 600; cursor: pointer; }
+  .quick-replies button:disabled { color: #46515f; cursor: default; }
+  .typing { display: flex; align-items: center; gap: 5px; min-height: 44px; }
+  .typing span { width: 6px; height: 6px; background: #46515f; border-radius: 50%; }
+  .composer { flex: none; background: #fff; border-top: 1px solid #747d89; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); }
+  .composer-inner { max-width: 960px; margin: auto; display: flex; align-items: flex-end; gap: 8px; }
+  #chat-input { display: block; min-height: 44px; max-height: 160px; resize: none; line-height: 1.5; overflow-y: auto; }
+  .composer .primary { flex: none; min-height: 44px; }
+  .composer-note { max-width: 960px; margin: 5px auto 0; color: #46515f; font-size: 12px; }
+  button:focus-visible, textarea:focus-visible { outline: 3px solid #1f4e8c; outline-offset: 2px; }
+  @media (max-width: 640px) {
+    .chat-header-inner { padding: 10px 16px; }
+    .chat-thread { padding: 16px 12px 24px; }
+    .chat-title h1 { font-size: 16px; }
+    .chat-title p { font-size: 12px; }
+    .composer { padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
+    .message-content { max-width: calc(100% - 46px); }
+    .message.user .message-content { max-width: 90%; }
+    .bubble { padding: 12px; }
+    .bubble-body.results .card-body, .bubble-body.results .card-head { padding-left: 10px; padding-right: 10px; }
+    .bubble-body.results th, .bubble-body.results td { padding: 5px; }
   }
 </style>
 </head>
 <body>
-
-<div class="notice" role="note"><strong>목업: 규칙 기반 데모.</strong> 실제 개인정보·면담 내용을 넣지 마세요.</div>
-
-<header class="top">
-  <div class="wrap">
-    <h1>1:1면담 지원 챗봇</h1>
-    <p>비씨월드제약 PJ 2 · 07조 B:Connect · 외부 전송 없이 브라우저 안에서만 동작합니다.</p>
-    <p>의제 = 면담에서 다룰 주제, 후속 조치 = 누가 언제까지 할 일</p>
+<header class="chat-header">
+  <div class="chat-header-inner">
+    <div class="chat-title"><h1>면담 준비 도우미</h1><p>목업: 규칙 기반 데모. 실제 개인정보·면담 내용을 넣지 마세요.</p></div>
+    <button type="button" class="btn chat-reset" id="chat-reset">처음부터</button>
   </div>
 </header>
-
-<main class="wrap">
-
-  <section class="panel" id="role-panel" aria-label="역할 선택">
-    <span class="step-label" id="role-label">1. 역할</span>
-    <div class="seg" id="role" role="radiogroup" aria-labelledby="role-label">
-      <button type="button" role="radio" data-role="leader" aria-checked="true" tabindex="0">리더</button>
-      <button type="button" role="radio" data-role="member" aria-checked="false" tabindex="-1">팀원</button>
-    </div>
-    <p class="hint" id="role-hint"></p>
-  </section>
-
-  <div class="tabs" role="tablist" aria-label="기능 선택">
-    <button type="button" role="tab" id="tab-prep" aria-selected="true" aria-controls="view-prep" tabindex="0">팀원 의제 추천 · 리더 질문 가이드</button>
-    <button type="button" role="tab" id="tab-summary" aria-selected="false" aria-controls="view-summary" tabindex="-1">면담 기록 요약</button>
-  </div>
-
-  <!-- 면담 준비 -->
-  <section id="view-prep" role="tabpanel" aria-labelledby="tab-prep">
-    <div class="panel">
-      <span class="step-label" id="purpose-label">2. 면담 목적</span>
-      <div class="row" id="purpose" role="radiogroup" aria-labelledby="purpose-label">
-        <button type="button" role="radio" class="chip" data-purpose="feedback" aria-checked="true" tabindex="0">업무 피드백</button>
-        <button type="button" role="radio" class="chip" data-purpose="goal" aria-checked="false" tabindex="-1">목표 점검</button>
-        <button type="button" role="radio" class="chip" data-purpose="adapt" aria-checked="false" tabindex="-1">조직 적응</button>
-        <button type="button" role="radio" class="chip" data-purpose="concern" aria-checked="false" tabindex="-1">고충 상담</button>
-      </div>
-
-      <label class="step-label" for="memo" style="margin-top:16px">3. 팀원 업무 메모·상황</label>
-      <textarea id="memo" placeholder="예: 이번 달 자료 정리 일정이 일주일 지연되고 있다. 다른 팀 협업 회신을 기다리는 시간이 길었다."></textarea>
-      <p class="hint">문장 단위로 나눠 키워드로 분류합니다. 메모에 없는 내용은 만들지 않습니다.</p>
-
-      <div class="actions">
-        <div class="row">
-          <button type="button" class="btn small" data-example="0">예시: 팀원 A 메모</button>
-          <button type="button" class="btn small" data-example="1">예시: 팀원 B 메모</button>
-          <button type="button" class="btn small" id="clear-memo">지우기</button>
-        </div>
-        <button type="button" class="btn primary" id="run-prep">의제·질문 만들기</button>
-      </div>
-      <p class="error" id="prep-error" hidden></p>
-    </div>
-
-    <div id="prep-result" aria-live="polite"></div>
-  </section>
-
-  <!-- 기록 요약 -->
-  <section id="view-summary" role="tabpanel" aria-labelledby="tab-summary" hidden>
-    <div class="panel">
-      <label class="step-label" for="record">2. 면담 메모 (가상 기록)</label>
-      <textarea id="record" placeholder="예: 리더가 다음 주 화요일까지 회신 일정을 요청하기로 했다."></textarea>
-      <p class="hint">"~하기로 했다", "~하겠다" 같은 약속 표현이 있는 문장을 후속 조치로 분류합니다. 담당자는 "하기로" 바로 앞 주어로 잡습니다. 담당자와 기한은 메모에 적힌 경우만 채웁니다.</p>
-      <div class="actions">
-        <div class="row">
-          <button type="button" class="btn small" id="example-record">예시: 가상 면담 기록</button>
-          <button type="button" class="btn small" id="clear-record">지우기</button>
-        </div>
-        <button type="button" class="btn primary" id="run-summary">기록 요약하기</button>
-      </div>
-      <p class="error" id="summary-error" hidden></p>
-    </div>
-
-    <div id="summary-result" aria-live="polite"></div>
-  </section>
-
+<main class="chat-log" id="chat-log" role="log" aria-live="polite" aria-label="대화 내용">
+  <div class="chat-thread" id="chat-thread"></div>
 </main>
-
-<footer>목업 v0.1 · 규칙 기반 결과는 초안입니다. 면담 전에 사람이 확인하세요.</footer>
-
+<form class="composer" id="chat-form">
+  <div class="composer-inner">
+    <label for="chat-input" class="sr-only">메시지 입력</label>
+    <textarea id="chat-input" rows="1" placeholder="가상 메모를 입력해 주세요"></textarea>
+    <button class="btn primary" id="chat-send" type="submit">보내기</button>
+  </div>
+  <p class="composer-note">Enter로 보내기 · Shift+Enter로 줄바꿈</p>
+</form>
 <script>
 (function () {
   "use strict";
@@ -520,14 +417,7 @@
   // 부정문은 의제로 분류하지 않고 "확인 필요"로 둔다.
   var NEGATION_RE = /(못\s*했|못\s*하였|못\s*한\s*상태|지\s*못|없었|않았|않는다|안\s*했|안\s*하였|안\s*됐|안\s*되었)/;
 
-  /* ---------- 상태 ---------- */
-
-  var state = { role: "leader", purpose: "feedback" };
-
   /* ---------- 유틸 ---------- */
-
-  function $(sel) { return document.querySelector(sel); }
-  function $all(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
 
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -623,15 +513,14 @@
     return last;
   }
 
-  function maskCard(found, target) {
+  function maskCard(found) {
     var items = found.map(function (f) {
       return "<li>" + (f.kind === "name" ? "실명으로 보이는 표현: " : "사번으로 보이는 표현: ") + "<q>" + esc(f.text) + "</q></li>";
     }).join("");
-    return '<article class="card caution" role="alert"><div class="card-head"><h2>처리 전에 이름·사번을 가려 주세요</h2></div>' +
+    return '<article class="card caution mask-request" role="alert"><div class="card-head"><h2>처리 전에 이름·사번을 가려 주세요</h2></div>' +
       '<div class="card-body"><p style="margin-top:0">메모에 실명이나 사번으로 보이는 표현이 있어 아직 처리하지 않았습니다. "팀원 A"처럼 가명으로 바꾼 뒤 다시 실행해 주세요.</p>' +
       "<ul>" + items + "</ul>" +
-      '<div class="actions"><span class="hint">자동 가림은 이름을 "팀원(가림)", 사번을 "사번 [가림]"으로 바꿉니다. 바꾼 뒤 내용을 확인하세요.</span>' +
-      '<button type="button" class="btn" data-mask="' + target + '">가림 처리하고 다시 실행</button></div></div></article>';
+      '<p class="hint">자동 가림은 이름을 "팀원(가림)", 사번을 "사번 [가림]"으로 바꿉니다. 바꾼 뒤 내용을 확인하세요.</p></div></article>';
   }
 
   function noticeCard(notices) {
@@ -641,14 +530,13 @@
       '<p class="hint">인사팀 고충 상담 창구 (정확한 명칭은 현업 PM 확인 후 채움)</p></div></article>';
   }
 
-  // 민감 주제 → 멈춤, 식별 정보 → 가림 요청, 퇴사 고민 → 안내 카드 + 결과. 반환값이 null이면 결과를 만들지 않는다.
-  function gate(text, out, target) {
+  function gate(text) {
     var hits = detectSensitive(text);
-    if (hits.length) { out.innerHTML = stopCard(hits); return null; }
+    if (hits.length) return { stopped: true, html: stopCard(hits) };
     var found = findIdentifiers(text);
-    if (found.length) { out.innerHTML = maskCard(found, target); return null; }
+    if (found.length) return { stopped: true, html: maskCard(found) };
     var notices = detectNotices(text);
-    return notices.length ? noticeCard(notices) : "";
+    return { stopped: false, html: notices.length ? noticeCard(notices) : "" };
   }
 
   function copyText(text, btn) {
@@ -677,9 +565,8 @@
     }
   }
 
-  function card(title, bodyHtml, copyId, featured) {
+  function card(title, bodyHtml, featured) {
     return '<article class="card' + (featured ? ' featured' : '') + '"><div class="card-head"><h2>' + esc(title) + '</h2>' +
-      (copyId ? '<button type="button" class="btn small" data-copy="' + copyId + '">복사</button>' : "") +
       '</div><div class="card-body">' + bodyHtml + '</div></article>';
   }
 
@@ -692,10 +579,6 @@
       "<dl>" + items + "</dl>" +
       '<p class="hint">인사팀 고충 상담 창구 (정확한 명칭은 현업 PM 확인 후 채움)</p></div></article>';
   }
-
-  var copyStore = {};
-  var copySeq = 0;
-  function registerCopy(text) { var id = "c" + (++copySeq); copyStore[id] = text; return id; }
 
   /* ---------- 면담 준비 ---------- */
 
@@ -748,24 +631,12 @@
     return "<q>" + esc(parts[1]) + "</q>" + esc(parts[2]);
   }
 
-  function renderPrep() {
-    var text = $("#memo").value.trim();
-    var err = $("#prep-error");
-    var out = $("#prep-result");
-    err.hidden = true;
-
-    if (!text) {
-      err.textContent = "메모를 입력하거나 예시 버튼을 눌러 주세요.";
-      err.hidden = false;
-      out.innerHTML = "";
-      return;
-    }
-
-    var lead = gate(text, out, "memo");
-    if (lead === null) return;
-
-    var purpose = state.purpose;
-    var role = state.role;
+  function buildPrepResult(text, role, purpose) {
+    text = text.trim();
+    if (!text) return "";
+    var checked = gate(text);
+    if (checked.stopped) return checked.html;
+    var lead = checked.html;
     var sentences = splitSentences(text).filter(function (s) { return !isHeaderLine(s); });
     var classified = buildAgenda(sentences, purpose);
     var agenda = classified.agenda;
@@ -773,7 +644,6 @@
 
     // 카드 1: 의제 3개
     var agendaHtml = "";
-    var agendaPlain = [""];
     agenda.forEach(function (a, i) {
       var tag = a.isDefault
         ? '<span class="tag default">목적 기반 기본 의제 · 메모 근거 없음</span>'
@@ -783,10 +653,6 @@
         : '<div class="evidence">근거 메모 없음. 메모에 관련 문장이 없어 면담 목적에 맞춘 기본 의제를 넣었습니다.</div>';
       var say = role === "member" ? '<p class="say"><b>이렇게 꺼내 보세요:</b> ' + esc(a.cat.say) + "</p>" : "";
       agendaHtml += '<div class="agenda"><p class="agenda-title">' + (i + 1) + ". " + tag + esc(a.cat.title) + "</p>" + ev + say + "</div>";
-
-      agendaPlain.push((i + 1) + ". " + a.cat.title + (a.isDefault ? " (기본 의제, 메모 근거 없음)" : ""));
-      a.evidence.forEach(function (s) { agendaPlain.push("   근거: " + s); });
-      if (role === "member") agendaPlain.push("   꺼낼 말: " + a.cat.say);
     });
     var unclearHtml = unclear.length
       ? card("분류하지 못한 문장", "<ul>" + unclear.map(function (s) { return "<li>" + quoted(s) + "</li>"; }).join("") + "</ul>")
@@ -801,44 +667,31 @@
     qs.push(CLOSER);
     var qTitle = role === "leader" ? "리더 질문 가이드" : "리더 질문 가이드 (미리 보기)";
     var qHtml = "<ol>" + qs.map(function (q) { return "<li>" + esc(q) + "</li>"; }).join("") + "</ol>";
-    var qPlain = "[" + qTitle + "]\n" + qs.map(function (q, i) { return (i + 1) + ". " + q; }).join("\n");
 
     // 카드 3: 준비 체크리스트와 피해야 할 말
     var cl = CHECKLIST[role].common.concat(CHECKLIST[role][purpose]);
     var prepHtml = "<h3>준비 체크리스트</h3><ul>" + cl.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>";
-    var prepPlain = "[준비 체크리스트]\n" + cl.map(function (c) { return "- " + c; }).join("\n");
     if (role === "leader") {
       var av = AVOID.common.concat(AVOID[purpose]);
       prepHtml += "<h3>피해야 할 말</h3><ul>" + av.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>";
-      prepPlain += "\n\n[피해야 할 말]\n" + av.map(function (c) { return "- " + c; }).join("\n");
     }
 
-    agendaPlain[0] = "[팀원 의제 추천] 목적: " + PURPOSES[purpose].label;
     var notice = agenda.every(function (a) { return a.isDefault; })
       ? '<p class="default-notice">메모에서 의제를 찾지 못했습니다. 아래는 목적별 기본 의제입니다.</p>' : "";
-    var agendaCard = card("팀원 의제 추천", agendaHtml, registerCopy(agendaPlain.join("\n")), role === "member");
-    var questionCard = card(qTitle, qHtml, registerCopy(qPlain), role === "leader");
-    out.innerHTML = lead + notice + (role === "leader" ? questionCard + agendaCard : agendaCard + questionCard) +
-      card(role === "leader" ? "준비 체크리스트 · 피해야 할 말" : "면담 전 준비", prepHtml, registerCopy(prepPlain)) + unclearHtml;
+    var agendaCard = card("팀원 의제 추천", agendaHtml, role === "member");
+    var questionCard = card(qTitle, qHtml, role === "leader");
+    return lead + notice + (role === "leader" ? questionCard + agendaCard : agendaCard + questionCard) +
+      card(role === "leader" ? "준비 체크리스트 · 피해야 할 말" : "면담 전 준비", prepHtml) + unclearHtml;
   }
 
   /* ---------- 기록 요약 ---------- */
 
-  function renderSummary() {
-    var text = $("#record").value.trim();
-    var err = $("#summary-error");
-    var out = $("#summary-result");
-    err.hidden = true;
-
-    if (!text) {
-      err.textContent = "면담 메모를 입력하거나 예시 버튼을 눌러 주세요.";
-      err.hidden = false;
-      out.innerHTML = "";
-      return;
-    }
-
-    var lead = gate(text, out, "record");
-    if (lead === null) return;
+  function buildSummaryResult(text) {
+    text = text.trim();
+    if (!text) return "";
+    var checked = gate(text);
+    if (checked.stopped) return checked.html;
+    var lead = checked.html;
 
     var sentences = splitSentences(text).filter(function (s) { return !isHeaderLine(s); });
     var discuss = [];
@@ -860,109 +713,223 @@
     var dHtml = discuss.length
       ? "<ul>" + discuss.map(function (d) { return "<li>" + (d.unclear ? '<span class="tag check">확인 필요</span>' : "") + esc(d.text) + "</li>"; }).join("") + "</ul>"
       : '<p class="empty-msg">논의사항으로 분류된 문장이 없습니다.</p>';
-    var dPlain = "[논의사항]\n" + (discuss.length ? discuss.map(function (d) { return "- " + (d.unclear ? "(확인 필요) " : "") + d.text; }).join("\n") : "- 없음");
-
     function cell(v) { return v ? esc(v) : '<span class="pending">미정 · 확인 필요</span>'; }
     var aHtml = actions.length
       ? "<table><thead><tr><th>할 일 (메모 원문)</th><th>담당</th><th>기한</th></tr></thead><tbody>" +
         actions.map(function (a) { return "<tr><td>" + esc(a.text) + "</td><td>" + cell(a.owner) + "</td><td>" + cell(a.due) + "</td></tr>"; }).join("") +
         "</tbody></table>"
       : '<p class="empty-msg">후속 조치로 분류된 문장이 없습니다. "~하기로 했다", "~하겠다" 같은 약속 표현이 있는지 확인해 주세요.</p>';
-    var aPlain = "[후속 조치]\n" + (actions.length
-      ? actions.map(function (a) { return "- " + a.text + " / 담당: " + (a.owner || "미정") + " / 기한: " + (a.due || "미정"); }).join("\n")
-      : "- 없음");
-
-    var allId = registerCopy(dPlain + "\n\n" + aPlain);
-    out.innerHTML = lead +
-      card("면담 기록 요약 · 논의사항", dHtml, registerCopy(dPlain)) +
-      card("면담 기록 요약 · 후속 조치", aHtml, registerCopy(aPlain)) +
-      '<div class="actions" style="margin-top:0"><span class="hint">담당·기한은 메모에 적힌 경우만 채웠습니다.</span>' +
-      '<button type="button" class="btn" data-copy="' + allId + '">요약 전체 복사</button></div>';
+    return lead +
+      card("면담 기록 요약 · 논의사항", dHtml) +
+      card("면담 기록 요약 · 후속 조치", aHtml) +
+      '<p class="hint">담당·기한은 메모에 적힌 경우만 채웠습니다.</p>';
   }
 
-  /* ---------- 이벤트 ---------- */
-
-  var ROLE_HINT = {
-    leader: "리더: 의제 3개, 질문 초안, 준비 체크리스트와 피해야 할 말을 받습니다.",
-    member: "팀원: 면담에서 꺼낼 의제 3개와 말 꺼내는 문장, 리더가 물을 질문 미리 보기를 받습니다."
+  window.mockupEngine = {
+    prep: buildPrepResult,
+    summary: buildSummaryResult,
+    mask: maskIdentifiers,
+    copy: copyText,
+    examples: EXAMPLES,
+    recordExample: EXAMPLE_RECORD
   };
+})();
+</script>
+<script>
+(function () {
+  "use strict";
+  var engine = window.mockupEngine;
+  var log = document.getElementById("chat-log");
+  var thread = document.getElementById("chat-thread");
+  var form = document.getElementById("chat-form");
+  var input = document.getElementById("chat-input");
+  var send = document.getElementById("chat-send");
+  var chat = { role: null, intent: null, purpose: null, phase: "role", busy: false, generation: 0, pendingText: "" };
+  var roleChoices = [{ label: "리더", action: "role:leader" }, { label: "팀원", action: "role:member" }];
+  var taskChoices = [{ label: "면담 의제·질문 만들기", action: "task:prep" }, { label: "면담 기록 요약", action: "task:summary" }];
+  var purposeChoices = [
+    { label: "업무 피드백", action: "purpose:feedback" }, { label: "목표 점검", action: "purpose:goal" },
+    { label: "조직 적응", action: "purpose:adapt" }, { label: "고충 상담", action: "purpose:concern" }
+  ];
+  var exampleChoices = [{ label: "팀원 A 예시", action: "example:0" }, { label: "팀원 B 예시", action: "example:1" }];
+  var nextChoices = [{ label: "다른 목적으로 다시", action: "again" }, { label: "면담 기록 요약하기", action: "task:summary" }, { label: "처음부터", action: "reset" }];
 
-  function setRole(role) {
-    state.role = role;
-    $all("#role button").forEach(function (b) { var selected = b.dataset.role === role; b.setAttribute("aria-checked", String(selected)); b.tabIndex = selected ? 0 : -1; });
-    $("#role-hint").textContent = ROLE_HINT[role];
-    $("label[for=memo]").textContent = role === "leader" ? "3. 팀원 업무 메모·상황" : "3. 내 업무 메모·상황";
-    if ($("#prep-result").innerHTML) renderPrep();
+  function scrollBottom() { log.scrollTop = log.scrollHeight; }
+  function resizeInput() {
+    input.style.height = "auto";
+    input.style.height = Math.min(input.scrollHeight, 160) + "px";
   }
-
-  function setPurpose(p) {
-    state.purpose = p;
-    $all("#purpose .chip").forEach(function (b) { var selected = b.dataset.purpose === p; b.setAttribute("aria-checked", String(selected)); b.tabIndex = selected ? 0 : -1; });
-    if ($("#prep-result").innerHTML) renderPrep();
+  function disableChoices() {
+    thread.querySelectorAll(".quick-replies button").forEach(function (button) { button.disabled = true; });
   }
-
-  function setTab(name) {
-    var prep = name === "prep";
-    $("#tab-prep").setAttribute("aria-selected", String(prep));
-    $("#tab-summary").setAttribute("aria-selected", String(!prep));
-    $("#tab-prep").tabIndex = prep ? 0 : -1;
-    $("#tab-summary").tabIndex = prep ? -1 : 0;
-    $("#role-panel").hidden = !prep;
-    $("#view-prep").hidden = !prep;
-    $("#view-summary").hidden = prep;
-  }
-
-  $all("#role button").forEach(function (b) { b.addEventListener("click", function () { setRole(b.dataset.role); }); });
-  $all("#purpose .chip").forEach(function (b) { b.addEventListener("click", function () { setPurpose(b.dataset.purpose); }); });
-  $("#tab-prep").addEventListener("click", function () { setTab("prep"); });
-  $("#tab-summary").addEventListener("click", function () { setTab("summary"); });
-  $(".tabs").addEventListener("keydown", function (e) {
-    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
-    e.preventDefault();
-    var prep = e.key === "Home" || (e.key !== "End" && e.target.id === "tab-summary");
-    setTab(prep ? "prep" : "summary");
-    $(prep ? "#tab-prep" : "#tab-summary").focus();
-  });
-  ["#role", "#purpose"].forEach(function (selector) {
-    $(selector).addEventListener("keydown", function (e) {
-      if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
-      e.preventDefault();
-      var buttons = $all(selector + " button");
-      var delta = e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 1;
-      var next = buttons[(buttons.indexOf(e.target) + delta + buttons.length) % buttons.length];
-      next.click();
-      next.focus();
-    });
-  });
-
-  $all("[data-example]").forEach(function (b) {
-    b.addEventListener("click", function () {
-      var ex = EXAMPLES[Number(b.dataset.example)];
-      $("#memo").value = ex.text;
-      setPurpose(ex.purpose);
-      renderPrep();
-    });
-  });
-  $("#clear-memo").addEventListener("click", function () { $("#memo").value = ""; $("#prep-result").innerHTML = ""; $("#prep-error").hidden = true; });
-  $("#run-prep").addEventListener("click", renderPrep);
-
-  $("#example-record").addEventListener("click", function () { $("#record").value = EXAMPLE_RECORD; renderSummary(); });
-  $("#clear-record").addEventListener("click", function () { $("#record").value = ""; $("#summary-result").innerHTML = ""; $("#summary-error").hidden = true; });
-  $("#run-summary").addEventListener("click", renderSummary);
-
-  document.addEventListener("click", function (e) {
-    var maskBtn = e.target.closest("[data-mask]");
-    if (maskBtn) {
-      var field = $("#" + maskBtn.dataset.mask);
-      field.value = maskIdentifiers(field.value);
-      if (maskBtn.dataset.mask === "memo") renderPrep(); else renderSummary();
-      return;
+  function message(side, text, resultHtml, intro) {
+    var row = document.createElement("div");
+    row.className = "message " + side;
+    if (side === "bot") {
+      var avatar = document.createElement("span");
+      avatar.className = "avatar";
+      avatar.setAttribute("aria-hidden", "true");
+      avatar.textContent = "면";
+      row.appendChild(avatar);
     }
-    var btn = e.target.closest("[data-copy]");
-    if (btn && copyStore[btn.dataset.copy]) copyText(copyStore[btn.dataset.copy], btn);
+    var content = document.createElement("div");
+    content.className = "message-content";
+    if (side === "bot") {
+      var sender = document.createElement("p");
+      sender.className = "sender";
+      sender.textContent = "면담 준비 도우미";
+      content.appendChild(sender);
+    }
+    var bubble = document.createElement("div");
+    bubble.className = "bubble";
+    var body = document.createElement("div");
+    body.className = "bubble-body" + (resultHtml !== null ? " results" : "");
+    if (resultHtml !== null) {
+      if (intro) {
+        var paragraph = document.createElement("p");
+        paragraph.textContent = intro;
+        body.appendChild(paragraph);
+      }
+      var result = document.createElement("div");
+      result.innerHTML = resultHtml;
+      body.appendChild(result);
+    } else {
+      body.textContent = text;
+    }
+    bubble.appendChild(body);
+    if (resultHtml !== null && !body.querySelector(".stop, .mask-request")) {
+      var copy = document.createElement("button");
+      copy.type = "button";
+      copy.className = "message-copy";
+      copy.textContent = "복사";
+      copy.setAttribute("aria-label", "결과 메시지 복사");
+      copy.addEventListener("click", function () { engine.copy(body.innerText, copy); });
+      bubble.appendChild(copy);
+    }
+    content.appendChild(bubble);
+    row.appendChild(content);
+    thread.appendChild(row);
+    scrollBottom();
+    return content;
+  }
+  function userMessage(text) { message("user", text, null, ""); }
+  function quickReplies(content, choices) {
+    if (!choices || !choices.length) return;
+    var group = document.createElement("div");
+    group.className = "quick-replies";
+    group.setAttribute("aria-label", "빠른 답장");
+    choices.forEach(function (choice) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.textContent = choice.label;
+      button.addEventListener("click", function () { choose(choice); });
+      group.appendChild(button);
+    });
+    content.appendChild(group);
+    scrollBottom();
+  }
+  async function botMessage(text, choices, resultHtml, intro) {
+    var generation = chat.generation;
+    chat.busy = true;
+    send.disabled = true;
+    var typing = document.createElement("div");
+    typing.className = "message bot";
+    typing.setAttribute("role", "status");
+    typing.setAttribute("aria-label", "도우미가 입력 중입니다");
+    typing.innerHTML = '<span class="avatar" aria-hidden="true">면</span><div class="bubble typing" aria-hidden="true"><span></span><span></span><span></span></div>';
+    thread.appendChild(typing);
+    scrollBottom();
+    await new Promise(function (resolve) { setTimeout(resolve, 650); });
+    if (generation !== chat.generation) return;
+    typing.remove();
+    var content = message("bot", text, resultHtml === undefined ? null : resultHtml, intro || "");
+    quickReplies(content, choices);
+    chat.busy = false;
+    send.disabled = false;
+    scrollBottom();
+  }
+  async function processText(text) {
+    if (chat.busy || !text.trim()) return;
+    disableChoices();
+    userMessage(text);
+    var defaults = [];
+    if (!chat.role) { chat.role = "leader"; defaults.push("역할은 리더"); }
+    if (!chat.intent) { chat.intent = "prep"; defaults.push("기능은 면담 의제·질문 만들기"); }
+    if (chat.intent === "prep" && !chat.purpose) { chat.purpose = "feedback"; defaults.push("면담 목적은 업무 피드백"); }
+    var intro = defaults.length ? defaults.join(", ") + "을 기본값으로 사용했습니다." : "";
+    var html = chat.intent === "summary" ? engine.summary(text) : engine.prep(text, chat.role, chat.purpose);
+    var probe = document.createElement("div");
+    probe.innerHTML = html;
+    var maskNeeded = !!probe.querySelector(".mask-request");
+    chat.pendingText = maskNeeded ? text : "";
+    chat.phase = "result";
+    var choices = maskNeeded ? [{ label: "가림 처리하고 다시 보내기", action: "mask" }].concat(nextChoices) : nextChoices;
+    await botMessage("", choices, html, intro);
+  }
+  async function choose(choice) {
+    if (chat.busy) return;
+    disableChoices();
+    if (choice.action === "reset") { reset(); return; }
+    userMessage(choice.label);
+    var parts = choice.action.split(":");
+    if (parts[0] === "role") {
+      chat.role = parts[1];
+      chat.phase = "task";
+      await botMessage("무엇을 도와드릴까요?", taskChoices);
+    } else if (parts[0] === "task") {
+      chat.intent = parts[1];
+      if (chat.intent === "summary") {
+        chat.phase = "record";
+        await botMessage("면담 메모 (가상 기록)를 붙여 넣어 주세요.", [{ label: "가상 면담 기록 예시", action: "record-example" }]);
+      } else {
+        chat.phase = "purpose";
+        await botMessage("면담 목적을 선택해 주세요.", purposeChoices);
+      }
+    } else if (parts[0] === "purpose") {
+      chat.purpose = parts[1];
+      chat.phase = "memo";
+      await botMessage("팀원 업무 메모를 붙여 넣어 주세요.", exampleChoices);
+    } else if (parts[0] === "example") {
+      await processText(engine.examples[Number(parts[1])].text);
+    } else if (choice.action === "record-example") {
+      await processText(engine.recordExample);
+    } else if (choice.action === "mask") {
+      await processText(engine.mask(chat.pendingText));
+    } else if (choice.action === "again") {
+      chat.intent = "prep";
+      chat.purpose = null;
+      chat.phase = "purpose";
+      await botMessage("면담 목적을 선택해 주세요.", purposeChoices);
+    }
+  }
+  function reset() {
+    chat.generation++;
+    chat.role = null;
+    chat.intent = null;
+    chat.purpose = null;
+    chat.phase = "role";
+    chat.pendingText = "";
+    thread.replaceChildren();
+    input.value = "";
+    resizeInput();
+    botMessage("안녕하세요. 면담 준비와 가상 면담 기록 정리를 도와드릴게요. 어떤 역할이신가요?", roleChoices);
+  }
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    if (chat.busy || !input.value.trim()) return;
+    var text = input.value.trim();
+    input.value = "";
+    resizeInput();
+    processText(text);
   });
-
-  setRole("leader");
+  input.addEventListener("input", resizeInput);
+  input.addEventListener("keydown", function (event) {
+    if (event.key !== "Enter" || event.shiftKey || event.isComposing || event.keyCode === 229) return;
+    event.preventDefault();
+    form.requestSubmit();
+  });
+  document.getElementById("chat-reset").addEventListener("click", reset);
+  reset();
 })();
 </script>
 </body>
